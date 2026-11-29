@@ -1,0 +1,12 @@
+{
+  "$comment": "Commands and skills packaged for Agensi by `npm run build:agensi`. Use --all to package everything.",
+  "include": [
+    "review",
+    "security",
+    "production-check",
+    "code-review",
+    "secure-coding",
+    "stack-nestjs",
+    "stack-postgresql"
+  ]
+}

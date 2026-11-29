@@ -27,6 +27,19 @@ This repo is also a Claude Code plugin marketplace:
 
 Commands are namespaced by the plugin, e.g. `/moonlight:review`, `/moonlight:production-check`. The always-on rules ship as the `engineering-rules` skill (Claude Code does not load a `CLAUDE.md` from plugins). The plugin is generated into `plugins/moonlight/` by `npm run build:plugin` and checked for freshness by `npm run validate`. The same plugin format can be used in claude.ai/Cowork, which load a different component set — see Anthropic's [component support table](https://claude.com/docs/plugins/platform-support#compare-component-support-by-app). Cost: roughly 3.5k tokens of skill descriptions are added to every session.
 
+## Package skills for Agensi
+
+[Agensi](https://agensi.io) lists individual SKILL.md skills (one skill per zip), not plugins. Build upload-ready zips with:
+
+```bash
+npm run build:agensi                       # the selection in agensi.config.json
+npm run build:agensi -- --all              # every command and skill
+npm run build:agensi -- --only=review,security
+npm run build:agensi -- --flat             # SKILL.md at the zip root instead of <name>/SKILL.md
+```
+
+Output goes to `dist/agensi/`: one `<name>.zip` per skill, the unpacked folders, and `LISTINGS.md` (name, description, size) for the listing form. Each package is built from the canonical `commands/` and `skills/` sources. Commands become skills, and every standard, checklist and template a skill links to is copied into its `references/` folder with links rewritten, so the zip works on its own. The build fails on broken links, leftover install paths or links back to this repository.
+
 ## Quick start
 
 ```bash
