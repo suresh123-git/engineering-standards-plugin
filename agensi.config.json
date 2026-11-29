@@ -1,12 +1,46 @@
 {
-  "$comment": "Commands and skills packaged for Agensi by `npm run build:agensi`. Use --all to package everything.",
+  "$comment": "Used by `npm run build:agensi`. `include` lists source command/skill names to package (--all packages everything). `listings` overrides how a source is listed on Agensi: name (marketplace name, also the folder and zip name), title (H1), description, example (sample output copied to references/example-output.md). Overrides apply with --all and --only too.",
   "include": [
     "review",
     "security",
     "production-check",
+    "migration",
+    "pr-review",
     "code-review",
     "secure-coding",
     "stack-nestjs",
     "stack-postgresql"
-  ]
+  ],
+  "listings": {
+    "review": {
+      "name": "senior-code-review",
+      "title": "Senior Code Review",
+      "description": "Stack-aware code review that reports only verified, severity-ranked findings with file:line evidence, impact and concrete fixes. Use when the user asks to review code, check a diff or branch, find bugs before merging, or audit a file or directory.",
+      "example": "examples/sample-review-output.md"
+    },
+    "security": {
+      "name": "security-audit-owasp",
+      "title": "Security Audit (OWASP)",
+      "description": "Read-only security assessment of code and configuration mapped to the OWASP Top 10, with a realistic attack scenario and fix for every finding. Use when the user asks for a security review, vulnerability check, OWASP audit, or whether a feature or PR is safe to ship.",
+      "example": "examples/sample-security-output.md"
+    },
+    "production-check": {
+      "name": "production-readiness-check",
+      "title": "Production Readiness Check",
+      "description": "Go/no-go production readiness assessment across 15 areas (security, reliability, data, observability, deployment, rollback) with evidence and a READY / READY WITH CONDITIONS / NOT READY verdict. Use when the user asks if a service or release is ready for production, before a launch, or for a pre-release review.",
+      "example": "examples/sample-production-check-output.md"
+    },
+    "migration": {
+      "name": "safe-db-migration",
+      "title": "Safe Database Migration",
+      "description": "Writes or reviews database migrations for zero-downtime deploys: lock analysis, expand/backfill/switch/contract plans, rollback and deploy ordering, never run against shared databases. Use when the user asks to add, change or rename a column or table, write a migration, or check whether a migration is safe.",
+      "example": "examples/sample-migration-output.md"
+    },
+    "pr-review": {
+      "name": "pr-review-verdict",
+      "title": "Pull Request Review with Verdict",
+      "description": "Reviews a single pull request against its stated intent and returns blocking vs non-blocking comments, test and compatibility notes, and an Approve / Request changes / Block verdict with paste-ready inline comments. Use when the user gives a PR number, URL or branch and asks for a review or approval decision.",
+      "example": "examples/sample-pr-review-output.md"
+    }
+  }
 }

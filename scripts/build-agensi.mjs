@@ -66,13 +66,42 @@ function collectReferences(item) {
   return included;
 }
 
-const COMPANION_NOTE = [
-  '',
-  '## Companion skills',
-  '',
-  'This skill mentions related skills (such as `stack-*`, `code-review`, `secure-coding`) and commands (such as `/refactor`, `/implement`) from the same engineering-standards collection. Use them if they are installed; otherwise apply the same guidance directly, and only for technologies the project actually uses.',
-  '',
-].join('\n');
+const EXAMPLE_PATH = `${REF_DIR}/example-output.md`;
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const titleCase = (n) => n.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+
+/** Rename `/old` invocations and `old` skill mentions to their Agensi names. */
+export function applyRenames(text, renames) {
+  let out = text;
+  for (const [from, to] of renames) {
+    out = out
+      .replace(new RegExp(`(^|[\\s\`(])/${esc(from)}(?![a-z0-9-])`, 'gm'), `$1/${to}`)
+      .replace(new RegExp(`\`${esc(from)}\``, 'g'), `\`${to}\``);
+  }
+  return out;
+}
+
+/** Names of other commands/skills from this collection that `text` mentions (in backticks). */
+export function mentionedCompanions(text, selfName, knownNames) {
+  const found = new Set();
+  for (const m of text.matchAll(/`\/?([a-z][a-z0-9-]*\*?)[^`]*`/g)) {
+    const n = m[1];
+    if (n === selfName || !(n === 'stack-*' || knownNames.has(n))) continue;
+    found.add(m[0].startsWith('`/') ? `/${n}` : n);
+  }
+  return [...found].sort();
+}
+
+function companionNote(names) {
+  if (!names.length) return '';
+  return [
+    '',
+    '## Companion skills',
+    '',
+    `This skill refers to related skills from the same collection: ${names.map((n) => `\`${n}\``).join(', ')}. Use them if they are installed; otherwise apply the same guidance directly, and only for technologies the project actually uses.`,
+    '',
+  ].join('\n');
+}
 
 function renderCommand(cmd) {
   const notice = cmd.data.mode === 'read-only' ? READ_ONLY_NOTICE : MODIFYING_NOTICE;
@@ -91,28 +120,43 @@ function renderCommand(cmd) {
   return lines.join('\n') + '\n' + footer.join('\n');
 }
 
-/** Build the in-memory package for one command or skill. */
-export function planPackage(item, kind) {
-  const name = item.data.name;
+/**
+ * Build the in-memory package for one command or skill.
+ * @param {object} item  loaded command or skill
+ * @param {'command'|'skill'} kind
+ * @param {{listing?:object, renames?:Map<string,string>, knownNames?:Set<string>}} [opts]
+ */
+export function planPackage(item, kind, { listing = {}, renames = new Map(), knownNames = new Set() } = {}) {
+  const name = listing.name ?? item.data.name;
+  const description = listing.description ?? item.data.description;
   // Command footers link relative to commands/<category>/<name>.md, which the footer paths assume.
-  const body = kind === 'command' ? renderCommand(item) : item.body.trim() + '\n';
-  const withBody = { ...item, body };
-  const included = collectReferences(withBody);
+  let body = kind === 'command' ? renderCommand(item) : item.body.trim() + '\n';
+  if (listing.title || kind === 'command') {
+    body = body.replace(/^#\s+.*$/m, `# ${listing.title ?? titleCase(name)}`);
+  }
+  const included = collectReferences({ ...item, body });
 
-  let skillMd = rewrite(body, item.file, 'SKILL.md', included);
-  if (kind === 'command' || /`stack-/.test(skillMd)) skillMd = skillMd.trimEnd() + '\n' + COMPANION_NOTE;
+  let skillMd = applyRenames(rewrite(body, item.file, 'SKILL.md', included), renames);
+  const files = [];
+  if (listing.example) {
+    skillMd = skillMd.trimEnd() + '\n\n## Example output\n\n' +
+      `See [an example report](${EXAMPLE_PATH}) for the expected structure and level of detail. It is illustrative, not from a real project.\n`;
+    files.push({ path: EXAMPLE_PATH, content: applyRenames(read(path.join(ROOT, listing.example)), renames) });
+  }
+  const renamedKnown = new Set([...knownNames].map((n) => renames.get(n) ?? n));
+  skillMd = skillMd.trimEnd() + '\n' + companionNote(mentionedCompanions(skillMd, name, renamedKnown));
 
-  const fm = { name, description: item.data.description };
+  const fm = { name, description };
   if (kind === 'command' && item.data['argument-hint']) fm['argument-hint'] = item.data['argument-hint'];
+  files.unshift({ path: 'SKILL.md', content: frontmatter(fm) + skillMd });
 
-  const files = [{ path: 'SKILL.md', content: frontmatter(fm) + skillMd }];
   for (const r of [...included].sort()) {
     const full = path.join(ROOT, r);
     const placedAt = `${REF_DIR}/${r}`;
     const text = r.startsWith('templates/') ? read(full) : rewrite(read(full), full, placedAt, included);
-    files.push({ path: placedAt, content: text });
+    files.push({ path: placedAt, content: applyRenames(text, renames) });
   }
-  return { name, kind, description: item.data.description, source: rel(item.file), files };
+  return { name, kind, description, source: rel(item.file), files };
 }
 
 /** Structural checks on a package; returns a list of problems. */
@@ -141,18 +185,57 @@ export function loadItems() {
   return items;
 }
 
-export function selectNames(argv, items) {
+export function loadConfig() {
+  const cfgPath = path.join(ROOT, CONFIG_FILE);
+  if (!fs.existsSync(cfgPath)) return { include: null, listings: {} };
+  const cfg = JSON.parse(read(cfgPath));
+  return { include: cfg.include ?? null, listings: cfg.listings ?? {} };
+}
+
+/** Problems in agensi.config.json (unknown names, missing example files, name clashes). */
+export function checkConfig(cfg, items) {
+  const problems = [];
+  for (const n of cfg.include ?? []) if (!items.has(n)) problems.push(`include: unknown command/skill "${n}"`);
+  const finalNames = new Map();
+  for (const n of items.keys()) finalNames.set(cfg.listings[n]?.name ?? n, (finalNames.get(cfg.listings[n]?.name ?? n) ?? 0) + 1);
+  for (const [src, l] of Object.entries(cfg.listings)) {
+    if (!items.has(src)) problems.push(`listings: unknown command/skill "${src}"`);
+    if (l.example && !fs.existsSync(path.join(ROOT, l.example))) problems.push(`listings.${src}.example: file not found: ${l.example}`);
+    if (l.name && finalNames.get(l.name) > 1) problems.push(`listings.${src}.name "${l.name}" clashes with another command/skill`);
+  }
+  return problems;
+}
+
+export const renamesFrom = (cfg) =>
+  new Map(Object.entries(cfg.listings).filter(([, l]) => l.name).map(([src, l]) => [src, l.name]));
+
+export function selectNames(argv, items, cfg = loadConfig()) {
   if (argv.includes('--all')) return [...items.keys()].sort();
   const only = argv.find((a) => a.startsWith('--only='));
   if (only) return only.slice(7).split(',').map((s) => s.trim()).filter(Boolean);
-  const cfgPath = path.join(ROOT, CONFIG_FILE);
-  if (!fs.existsSync(cfgPath)) throw new Error(`${CONFIG_FILE} not found; pass --all or --only=<names>`);
-  return JSON.parse(read(cfgPath)).include;
+  if (!cfg.include) throw new Error(`${CONFIG_FILE} has no "include" list; pass --all or --only=<names>`);
+  return cfg.include;
+}
+
+/** Plan packages for the given source names using the config's listings and renames. */
+export function planAll(names, items, cfg = loadConfig()) {
+  const renames = renamesFrom(cfg);
+  const knownNames = new Set(items.keys());
+  return names.map((n) =>
+    planPackage(items.get(n).item, items.get(n).kind, { listing: cfg.listings[n] ?? {}, renames, knownNames }),
+  );
 }
 
 function main(argv) {
   const items = loadItems();
-  const names = selectNames(argv, items);
+  const cfg = loadConfig();
+  const cfgProblems = checkConfig(cfg, items);
+  if (cfgProblems.length) {
+    console.error(`${CONFIG_FILE} is invalid:`);
+    cfgProblems.forEach((m) => console.error(`  ✗ ${m}`));
+    process.exit(1);
+  }
+  const names = selectNames(argv, items, cfg);
   const flat = argv.includes('--flat');
   const outArg = argv.find((a) => a.startsWith('--out='));
   const outDir = path.resolve(ROOT, outArg ? outArg.slice(6) : 'dist/agensi');
@@ -162,7 +245,7 @@ function main(argv) {
     console.error(`Unknown command/skill name(s): ${unknown.join(', ')}`);
     process.exit(1);
   }
-  const pkgs = names.map((n) => planPackage(items.get(n).item, items.get(n).kind));
+  const pkgs = planAll(names, items, cfg);
   const problems = pkgs.flatMap(checkPackage);
   if (problems.length) {
     console.error('Agensi packaging failed:');
