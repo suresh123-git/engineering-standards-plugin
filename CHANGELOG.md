@@ -2,6 +2,11 @@
 
 All notable changes are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- `stack-web-motion` skill: GSAP, Lenis and Vanta guidance (library choice, reduced motion, cleanup, performance).
+
 ## [1.0.0] - 2026-11-26
 
 ### Added

@@ -129,6 +129,7 @@
 | `stack-sqs` | Use in projects using Amazon SQS (and SNS fan-out) to review queue configuration, visibility timeouts, redrive/DLQ, standard vs FIFO semantics, idempotent consumers, batching, IAM and monitoring. |
 | `stack-terraform` | Use in projects with Terraform/OpenTofu (*.tf, .terraform.lock.hcl) to review module structure, state management, provider/version pinning, IAM and network security, safe changes, drift and plan review. |
 | `stack-typescript` | Use in TypeScript projects (tsconfig.json, .ts/.tsx) for type-safety review, strictness, typing patterns, module config and compiler-aware implementation and testing. |
+| `stack-web-motion` | Use for web animation, transitions, scroll effects, smooth scrolling or animated backgrounds, and in projects depending on gsap, lenis or vanta. Covers library choice, cleanup, reduced motion and performance. |
 | `testing-strategy` | Use when planning, writing, reviewing or debugging tests — choosing test layers, isolation and mocking, deriving edge cases, and judging coverage by risk instead of percentage. |
 
 ## Standards

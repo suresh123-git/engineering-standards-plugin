@@ -5,7 +5,7 @@ An IDE-independent, open-source toolkit of **slash commands, skills, rules, stan
 Author the instructions **once**; generate native files for **Claude Code, Cursor, GitHub Copilot, Windsurf and OpenAI Codex**.
 
 - 42 specialized commands (`/review`, `/implement`, `/design`, `/security`, `/production-check`, …)
-- 9 core skills + 23 stack-aware skills (NestJS, Angular, React, Next.js, Node.js, PostgreSQL, Kafka, AWS, Kubernetes, Terraform, …)
+- 9 core skills + 24 stack-aware skills (NestJS, Angular, React, Next.js, Node.js, PostgreSQL, Kafka, AWS, Kubernetes, Terraform, …)
 - 9 rules (always-on, file-scoped and model-selected)
 - 41 shared standards, 5 checklists, 7 templates
 - Zero runtime dependencies — Node.js ≥ 18 scripts only. No agents, no backend, no API, no LLM calls.
@@ -213,6 +213,7 @@ Skills are loaded by commands (or by the assistant) based on what the project ac
 | `stack-sqs` | stack | Use in projects using Amazon SQS (and SNS fan-out) to review queue configuration, visibility timeouts, redrive/DLQ, standard vs FIFO semantics, idempotent consumers, batching, IAM and monitoring. |
 | `stack-terraform` | stack | Use in projects with Terraform/OpenTofu (*.tf, .terraform.lock.hcl) to review module structure, state management, provider/version pinning, IAM and network security, safe changes, drift and plan review. |
 | `stack-typescript` | stack | Use in TypeScript projects (tsconfig.json, .ts/.tsx) for type-safety review, strictness, typing patterns, module config and compiler-aware implementation and testing. |
+| `stack-web-motion` | stack | Use for web animation, transitions, scroll effects, smooth scrolling or animated backgrounds, and in projects depending on gsap, lenis or vanta. Covers library choice, cleanup, reduced motion and performance. |
 | `testing-strategy` | core | Use when planning, writing, reviewing or debugging tests — choosing test layers, isolation and mocking, deriving edge cases, and judging coverage by risk instead of percentage. |
 <!-- skills:end -->
 
