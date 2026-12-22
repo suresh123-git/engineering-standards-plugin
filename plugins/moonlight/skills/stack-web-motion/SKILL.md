@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: "stack-web-motion"
 description: "Use for web animation, transitions, scroll effects, smooth scrolling or animated backgrounds, and in projects depending on gsap, lenis or vanta. Covers library choice, cleanup, reduced motion and performance."
 ---
