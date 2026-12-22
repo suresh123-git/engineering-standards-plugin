@@ -54,7 +54,7 @@ export function rulesSkill(rules) {
   );
   for (const r of rules.filter((x) => x.data.scope === 'always')) {
     const title = r.data.name.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
-    body.push(`## ${title}`, '', rewriteLinks(r.body.trim(), r.file).replace(/^#\s+.*\n+/, ''), '');
+    body.push(`## ${title}`, '', rewriteLinks(r.body.trim(), r.file).replace(/^#\s+.*(\r?\n)+/, ''), '');
   }
   body.push('## Scoped rules', '', 'Read these when working on matching files or topics:', '');
   for (const r of rules.filter((x) => x.data.scope !== 'always')) {

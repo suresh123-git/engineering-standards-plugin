@@ -5,7 +5,7 @@ An IDE-independent, open-source toolkit of **slash commands, skills, rules, stan
 Author the instructions **once**; generate native files for **Claude Code, Cursor, GitHub Copilot, Windsurf and OpenAI Codex**.
 
 - 42 specialized commands (`/review`, `/implement`, `/design`, `/security`, `/production-check`, …)
-- 9 core skills + 23 stack-aware skills (NestJS, Angular, React, Next.js, Node.js, PostgreSQL, Kafka, AWS, Kubernetes, Terraform, …)
+- 9 core skills + 24 stack-aware skills (NestJS, Angular, React, Next.js, Node.js, PostgreSQL, Kafka, AWS, Kubernetes, Terraform, …)
 - 9 rules (always-on, file-scoped and model-selected)
 - 41 shared standards, 5 checklists, 7 templates
 - Zero runtime dependencies — Node.js ≥ 18 scripts only. No agents, no backend, no API, no LLM calls.
@@ -26,6 +26,19 @@ This repo is also a Claude Code plugin marketplace:
 ```
 
 Commands are namespaced by the plugin, e.g. `/moonlight:review`, `/moonlight:production-check`. The always-on rules ship as the `engineering-rules` skill (Claude Code does not load a `CLAUDE.md` from plugins). The plugin is generated into `plugins/moonlight/` by `npm run build:plugin` and checked for freshness by `npm run validate`. The same plugin format can be used in claude.ai/Cowork, which load a different component set — see Anthropic's [component support table](https://claude.com/docs/plugins/platform-support#compare-component-support-by-app). Cost: roughly 3.5k tokens of skill descriptions are added to every session.
+
+## Package skills for Agensi
+
+[Agensi](https://agensi.io) lists individual SKILL.md skills (one skill per zip), not plugins. Build upload-ready zips with:
+
+```bash
+npm run build:agensi                       # the selection in agensi.config.json
+npm run build:agensi -- --all              # every command and skill
+npm run build:agensi -- --only=review,security
+npm run build:agensi -- --flat             # SKILL.md at the zip root instead of <name>/SKILL.md
+```
+
+Output goes to `dist/agensi/`: one `<name>.zip` per skill, the unpacked folders, and `LISTINGS.md` (name, description, size) for the listing form. Each package is built from the canonical `commands/` and `skills/` sources. Commands become skills, and every standard, checklist and template a skill links to is copied into its `references/` folder with links rewritten, so the zip works on its own. The build fails on broken links, leftover install paths or links back to this repository.
 
 ## Quick start
 
@@ -200,6 +213,7 @@ Skills are loaded by commands (or by the assistant) based on what the project ac
 | `stack-sqs` | stack | Use in projects using Amazon SQS (and SNS fan-out) to review queue configuration, visibility timeouts, redrive/DLQ, standard vs FIFO semantics, idempotent consumers, batching, IAM and monitoring. |
 | `stack-terraform` | stack | Use in projects with Terraform/OpenTofu (*.tf, .terraform.lock.hcl) to review module structure, state management, provider/version pinning, IAM and network security, safe changes, drift and plan review. |
 | `stack-typescript` | stack | Use in TypeScript projects (tsconfig.json, .ts/.tsx) for type-safety review, strictness, typing patterns, module config and compiler-aware implementation and testing. |
+| `stack-web-motion` | stack | Use for web animation, transitions, scroll effects, smooth scrolling or animated backgrounds, and in projects depending on gsap, lenis or vanta. Covers library choice, cleanup, reduced motion and performance. |
 | `testing-strategy` | core | Use when planning, writing, reviewing or debugging tests — choosing test layers, isolation and mocking, deriving edge cases, and judging coverage by risk instead of percentage. |
 <!-- skills:end -->
 

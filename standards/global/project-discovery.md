@@ -44,6 +44,7 @@ Deviate from level 2 only when it causes a concrete problem (security hole, corr
 | `angular.json`, `@angular/*` | `stack-angular` |
 | `next` dep, `next.config.*` | `stack-nextjs` |
 | Component library, store (`redux`, `ngrx`, `zustand`, `pinia`) | `stack-frontend-architecture` |
+| `gsap`, `lenis`, `vanta`, or an animation/scroll-effect task | `stack-web-motion` |
 | `mongodb`, `mongoose` | `stack-mongodb` |
 | `pg`, `postgres`, Prisma/TypeORM with postgres | `stack-postgresql` |
 | `mysql`, `mysql2`, MariaDB | `stack-mysql` |
